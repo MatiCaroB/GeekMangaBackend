@@ -32,9 +32,14 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        crearUsuario("Administrador", "GeekManga", "11111111-1", "admin@gmail.com", "admin123", Rol.ADMIN);
-        crearUsuario("Vendedor", "GeekManga", "22222222-2", "vendedor@gmail.com", "vendedor123", Rol.VENDEDOR);
-        crearUsuario("Cliente", "Demo", "33333333-3", "cliente@gmail.com", "cliente123", Rol.USER);
+        // RUN sin puntos ni guion (con dígito verificador válido) y contraseñas de 4 a 10 caracteres,
+        // según las reglas del cliente.
+        crearUsuario("Administrador", "GeekManga", "111111111", "admin@gmail.com", "admin123", Rol.ADMIN,
+                "Av. Providencia 1234");
+        crearUsuario("Vendedor", "GeekManga", "222222222", "vendedor@gmail.com", "vende123", Rol.VENDEDOR,
+                "Av. Providencia 1234");
+        crearUsuario("Cliente", "Demo", "333333333", "cliente@gmail.com", "cliente123", Rol.USER,
+                "San Diego 456");
 
         Categoria manga = crearCategoria("Manga");
         Categoria figura = crearCategoria("Figura");
@@ -50,7 +55,8 @@ public class DataInitializer implements CommandLineRunner {
                 "Obra maestra de Kentaro Miura.", "/images/berserk.jpg", manga);
     }
 
-    private void crearUsuario(String nombre, String apellidos, String run, String correo, String password, Rol rol) {
+    private void crearUsuario(String nombre, String apellidos, String run, String correo, String password, Rol rol,
+                              String direccion) {
         if (usuarioRepository.existsByCorreo(correo) || usuarioRepository.existsByRun(run)) {
             return;
         }
@@ -60,6 +66,9 @@ public class DataInitializer implements CommandLineRunner {
         u.setRun(run);
         u.setCorreo(correo);
         u.setPassword(passwordEncoder.encode(password));
+        u.setRegion("Región Metropolitana de Santiago");
+        u.setComuna("Santiago");
+        u.setDireccion(direccion);
         u.setTipoUsuario(rol);
         usuarioRepository.save(u);
         log.info("Usuario de prueba creado: {} ({})", correo, rol);

@@ -15,24 +15,28 @@ CREATE TABLE IF NOT EXISTS categorias (
 
 CREATE TABLE IF NOT EXISTS usuarios (
     usuario_id      BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre          VARCHAR(25)  NOT NULL,
-    apellidos       VARCHAR(30),
-    run             VARCHAR(10)  NOT NULL UNIQUE,
-    correo          VARCHAR(100) NOT NULL UNIQUE,
+    nombre          VARCHAR(50)  NOT NULL,
+    apellidos       VARCHAR(100),
+    run             VARCHAR(10)  NOT NULL UNIQUE,    -- sin puntos ni guion, ej. 123456785
+    correo          VARCHAR(100) NOT NULL UNIQUE,    -- solo @duoc.cl, @profesor.duoc.cl o @gmail.com
     password        VARCHAR(255) NOT NULL,           -- hash BCrypt
+    fecha_nacimiento DATE,
+    region          VARCHAR(100),
+    comuna          VARCHAR(100),
+    direccion       VARCHAR(300),
     tipo_usuario    VARCHAR(20)  NOT NULL            -- ADMIN | VENDEDOR | USER
 );
 
 CREATE TABLE IF NOT EXISTS productos (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     codigo          VARCHAR(50)  NOT NULL UNIQUE,
-    producto        VARCHAR(50)  NOT NULL,
-    descripcion     VARCHAR(300),
+    producto        VARCHAR(100) NOT NULL,
+    descripcion     VARCHAR(500),
     marca           VARCHAR(255) NOT NULL,
     precio          INT          NOT NULL,
     precio_oferta   INT,
     stock           INT          NOT NULL,
-    stock_critico   INT          NOT NULL,
+    stock_critico   INT,                             -- opcional
     oferta          BOOLEAN      NOT NULL DEFAULT FALSE,
     url_foto        VARCHAR(255),
     categoria_id    BIGINT       NOT NULL,

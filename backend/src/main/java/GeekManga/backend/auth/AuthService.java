@@ -42,6 +42,10 @@ public class AuthService {
         usuario.setRun(request.run());
         usuario.setCorreo(request.correo());
         usuario.setPassword(request.password());
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setRegion(request.region());
+        usuario.setComuna(request.comuna());
+        usuario.setDireccion(request.direccion());
         usuario.setTipoUsuario(Rol.USER);
 
         Usuario guardado = usuarioService.agregarUsuario(usuario);

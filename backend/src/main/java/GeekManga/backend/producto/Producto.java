@@ -31,13 +31,13 @@ public class Producto {
 
     @Column(nullable = false, unique = true, length = 50)
     @NotBlank(message = "El código es obligatorio")
-    @Size(max = 50)
+    @Size(min = 3, max = 50, message = "El código debe tener entre 3 y 50 caracteres")
     @Schema(description = "Código comercial único (SKU) del producto", example = "M001")
     private String codigo;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 100)
     @NotBlank(message = "El nombre del producto es obligatorio")
-    @Size(min = 2, max = 50)
+    @Size(max = 100, message = "El nombre no puede superar 100 caracteres")
     @Schema(description = "Nombre del producto", example = "One Piece - Tomo 1")
     private String producto;
 
@@ -60,8 +60,7 @@ public class Producto {
     @Schema(description = "Unidades disponibles para la venta", example = "14")
     private Integer stock;
 
-    @Column(nullable = false)
-    @NotNull(message = "El stock crítico es obligatorio")
+    // Opcional (regla del cliente): si viene vacío no se muestra alerta de stock crítico.
     @Min(value = 0, message = "El stock crítico no puede ser negativo")
     @Schema(description = "Cantidad bajo la cual se considera que queda poco stock", example = "5")
     private Integer stockCritico;
@@ -75,7 +74,8 @@ public class Producto {
             example = "12990", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     private Integer precioOferta;
 
-    @Size(max = 300)
+    @Column(length = 500)
+    @Size(max = 500, message = "La descripción no puede superar 500 caracteres")
     @Schema(description = "Descripción del producto", example = "Primera edición del clásico manga de Eiichiro Oda.",
             requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     private String descripcion;

@@ -11,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -26,14 +28,14 @@ public class Usuario {
             example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long usuarioId;
 
-    @Column(nullable = false, length = 25)
+    @Column(nullable = false, length = 50)
     @NotBlank(message = "Se necesita el nombre")
-    @Size(min = 1, max = 25)
+    @Size(min = 1, max = 50)
     @Schema(description = "Nombre del usuario", example = "Carlos")
     private String nombre;
 
-    @Column(length = 30)
-    @Size(max = 30)
+    @Column(length = 100)
+    @Size(max = 100)
     @Schema(description = "Apellido/s del usuario", example = "Gonzalez",
             requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     private String apellidos;
@@ -41,7 +43,7 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 10)
     @NotBlank(message = "El rut es necesario")
     @Size(max = 10)
-    @Schema(description = "RUN sin puntos y con guion", example = "12345678-9")
+    @Schema(description = "RUN sin puntos ni guion, con dígito verificador", example = "123456785")
     private String run;
 
     @Column(nullable = false, unique = true, length = 100)
@@ -56,6 +58,26 @@ public class Usuario {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Schema(description = "Contraseña (solo escritura)", accessMode = Schema.AccessMode.WRITE_ONLY)
     private String password;
+
+    @Column(name = "fecha_nacimiento")
+    @Schema(description = "Fecha de nacimiento (opcional)", example = "2000-05-20",
+            requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    private LocalDate fechaNacimiento;
+
+    @Column(length = 100)
+    @Size(max = 100)
+    @Schema(description = "Región de la dirección del usuario", example = "Región Metropolitana de Santiago")
+    private String region;
+
+    @Column(length = 100)
+    @Size(max = 100)
+    @Schema(description = "Comuna de la dirección del usuario", example = "Santiago")
+    private String comuna;
+
+    @Column(length = 300)
+    @Size(max = 300)
+    @Schema(description = "Dirección (calle y número)", example = "Av. Providencia 1234")
+    private String direccion;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_usuario", nullable = false, length = 20)

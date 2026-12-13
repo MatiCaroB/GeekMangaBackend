@@ -27,7 +27,7 @@ Para probar endpoints protegidos:
 | Rol      | Correo              | Contraseña   |
 |----------|---------------------|--------------|
 | ADMIN    | admin@gmail.com     | admin123     |
-| VENDEDOR | vendedor@gmail.com  | vendedor123  |
+| VENDEDOR | vendedor@gmail.com  | vende123     |
 | USER     | cliente@gmail.com   | cliente123   |
 
 ## Roles y permisos

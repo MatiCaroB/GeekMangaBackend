@@ -72,8 +72,10 @@ class ApiIntegracionTests {
         mvc.perform(post("/api/v1/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nombre":"Ana","apellidos":"Pérez","run":"44444444-4",
-                                 "correo":"Ana@Gmail.com","password":"ana1234"}
+                                {"nombre":"Ana","apellidos":"Pérez","run":"444444444",
+                                 "correo":"Ana@Gmail.com","password":"ana1234",
+                                 "region":"Región Metropolitana de Santiago","comuna":"Maipú",
+                                 "direccion":"Av. Pajaritos 100","fechaNacimiento":"2001-03-15"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.usuario.rol", is("USER")))
@@ -83,9 +85,52 @@ class ApiIntegracionTests {
         mvc.perform(post("/api/v1/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nombre":"Ana","run":"55555555-5","correo":"ana@gmail.com","password":"ana1234"}
+                                {"nombre":"Ana","apellidos":"Rojas","run":"555555555","correo":"ana@gmail.com",
+                                 "password":"ana1234","region":"Región de Valparaíso","comuna":"Viña del Mar",
+                                 "direccion":"Calle 1"}
                                 """))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void registroAplicaLasReglasDelCliente() throws Exception {
+        // RUN con dígito verificador incorrecto, correo de un dominio no permitido,
+        // contraseña de más de 10 caracteres y sin región, comuna ni dirección
+        mvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Luis","apellidos":"Soto","run":"123456789",
+                                 "correo":"luis@hotmail.com","password":"clavemuylarga"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.run").exists())
+                .andExpect(jsonPath("$.campos.correo").exists())
+                .andExpect(jsonPath("$.campos.password").exists())
+                .andExpect(jsonPath("$.campos.region").exists())
+                .andExpect(jsonPath("$.campos.comuna").exists())
+                .andExpect(jsonPath("$.campos.direccion").exists());
+
+        // El RUN con guion tampoco se acepta: debe ir sin puntos ni guion
+        mvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Luis","apellidos":"Soto","run":"12345678-5",
+                                 "correo":"luis@duoc.cl","password":"luis1234",
+                                 "region":"Región del Biobío","comuna":"Concepción","direccion":"Calle 2"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.run").exists());
+
+        // Con todos los datos correctos se registra (correo @duoc.cl y RUN válido)
+        mvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Luis","apellidos":"Soto","run":"123456785",
+                                 "correo":"luis@duoc.cl","password":"luis1234",
+                                 "region":"Región del Biobío","comuna":"Concepción","direccion":"Calle 2"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.usuario.rol", is("USER")));
     }
 
     @Test
@@ -111,7 +156,7 @@ class ApiIntegracionTests {
 
     @Test
     void meDevuelveUsuarioDelToken() throws Exception {
-        String token = login("vendedor@gmail.com", "vendedor123");
+        String token = login("vendedor@gmail.com", "vende123");
         mvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rol", is("VENDEDOR")));
@@ -150,7 +195,7 @@ class ApiIntegracionTests {
                 .andExpect(status().isForbidden());
 
         // vendedor -> 403
-        String vendedor = login("vendedor@gmail.com", "vendedor123");
+        String vendedor = login("vendedor@gmail.com", "vende123");
         mvc.perform(post("/api/v1/producto").header(HttpHeaders.AUTHORIZATION, bearer(vendedor))
                         .contentType(MediaType.APPLICATION_JSON).content(producto))
                 .andExpect(status().isForbidden());
@@ -170,6 +215,7 @@ class ApiIntegracionTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"codigo\":\"\",\"producto\":\"\",\"precio\":-1}"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.codigo").exists())      // código vacío (mínimo 3)
                 .andExpect(jsonPath("$.campos.producto").exists())
                 .andExpect(jsonPath("$.campos.precio").exists())
                 .andExpect(jsonPath("$.campos.stock").exists())       // faltaba en el JSON
@@ -216,7 +262,7 @@ class ApiIntegracionTests {
         // el cliente no ve todas las boletas; el vendedor sí
         mvc.perform(get("/api/v1/boleta").header(HttpHeaders.AUTHORIZATION, bearer(cliente)))
                 .andExpect(status().isForbidden());
-        String vendedor = login("vendedor@gmail.com", "vendedor123");
+        String vendedor = login("vendedor@gmail.com", "vende123");
         mvc.perform(get("/api/v1/boleta").header(HttpHeaders.AUTHORIZATION, bearer(vendedor)))
                 .andExpect(status().isOk());
     }

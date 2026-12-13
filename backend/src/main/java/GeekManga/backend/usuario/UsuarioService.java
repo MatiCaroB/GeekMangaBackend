@@ -3,6 +3,7 @@ package GeekManga.backend.usuario;
 import GeekManga.backend.error.ConflictoException;
 import GeekManga.backend.error.RecursoNoEncontradoException;
 import GeekManga.backend.usuario.dto.UsuarioRequest;
+import GeekManga.backend.validacion.ReglasUsuario;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,6 +22,7 @@ public class UsuarioService {
     @Transactional
     public Usuario agregarUsuario(Usuario usuario) {
         usuario.setCorreo(normalizarCorreo(usuario.getCorreo()));
+        usuario.setRun(ReglasUsuario.normalizarRun(usuario.getRun()));
         if (usuarioRepository.existsByCorreo(usuario.getCorreo())) {
             throw new ConflictoException("El correo " + usuario.getCorreo() + " ya está registrado");
         }
@@ -46,6 +48,10 @@ public class UsuarioService {
         usuario.setRun(request.run());
         usuario.setCorreo(request.correo());
         usuario.setPassword(request.password());
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setRegion(request.region());
+        usuario.setComuna(request.comuna());
+        usuario.setDireccion(request.direccion());
         usuario.setTipoUsuario(request.tipoUsuario() == null ? Rol.USER : request.tipoUsuario());
         return agregarUsuario(usuario);
     }
@@ -66,14 +72,19 @@ public class UsuarioService {
         if (!correoNuevo.equals(usuario.getCorreo()) && usuarioRepository.existsByCorreo(correoNuevo)) {
             throw new ConflictoException("El correo " + correoNuevo + " ya está registrado");
         }
-        if (!request.run().equals(usuario.getRun()) && usuarioRepository.existsByRun(request.run())) {
-            throw new ConflictoException("El RUN " + request.run() + " ya está registrado");
+        String runNuevo = ReglasUsuario.normalizarRun(request.run());
+        if (!runNuevo.equals(usuario.getRun()) && usuarioRepository.existsByRun(runNuevo)) {
+            throw new ConflictoException("El RUN " + runNuevo + " ya está registrado");
         }
 
         usuario.setNombre(request.nombre());
         usuario.setApellidos(request.apellidos());
         usuario.setCorreo(correoNuevo);
-        usuario.setRun(request.run());
+        usuario.setRun(runNuevo);
+        usuario.setFechaNacimiento(request.fechaNacimiento());
+        usuario.setRegion(request.region());
+        usuario.setComuna(request.comuna());
+        usuario.setDireccion(request.direccion());
         if (request.password() != null && !request.password().isBlank()) {
             usuario.setPassword(passwordEncoder.encode(request.password()));
         }
